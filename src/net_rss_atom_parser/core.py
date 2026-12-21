@@ -102,7 +102,11 @@ def _parse_atom(root):
 
 
 def parse_feed(xml_text):
-    root = ET.fromstring(str(xml_text))
+    raw = str(xml_text)
+    upper = raw.upper()
+    if "<!DOCTYPE" in upper or "<!ENTITY" in upper:
+        raise ValueError("XML DOCTYPE and ENTITY declarations are not allowed")
+    root = ET.fromstring(raw)
     if root.tag == "rss":
         title, entries, skipped = _parse_rss(root)
         kind = "rss"
